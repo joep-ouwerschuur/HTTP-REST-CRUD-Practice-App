@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getPosts, createPost } from "./api/postsApi"
+import { updatePost, getPosts, createPost } from "./api/postsApi"
 import './App.css'
 
 function App() {
@@ -51,6 +51,30 @@ function App() {
     }
   }
 
+  async function handleUpdate(id) {
+    try {
+      setError(null)
+
+      const newTitle = prompt("Enter new title")
+
+      if (!newTitle) {
+        return
+      }
+
+      const updatedPost = await updatePost(id, {
+        title: newTitle,
+      })
+
+      setPosts((currentPosts) => 
+        currentPosts.map((post) => 
+          post.id == id ? updatedPost : post
+        )
+      )
+    } catch (error) {
+      setError(error.message)
+    }
+  }
+
   return (
     <main>
       <h1>Posts Manager</h1>
@@ -81,6 +105,9 @@ function App() {
           <li key={post.id}>
             <h2>{post.title}</h2>
             <p>{post.body}</p>
+            <button onClick={() => handleUpdate(post.id)}>
+              Edit title
+              </button>
           </li>
         ))}
       </ul>
