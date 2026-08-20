@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { updatePost, getPosts, createPost } from "./api/postsApi"
+import { deletePost,updatePost, getPosts, createPost } from "./api/postsApi"
 import './App.css'
 
 function App() {
@@ -75,6 +75,23 @@ function App() {
     }
   }
 
+  async function handleDelete(id) {
+    try {
+      setError(null)
+
+      await deletePost(id)
+
+      setPosts((currentPosts) =>
+        currentPosts.filter((post) => post.id !== id)
+      )
+    } catch (error) {
+      setError(error.message)
+    }
+  }
+
+
+
+
   return (
     <main>
       <h1>Posts Manager</h1>
@@ -107,7 +124,10 @@ function App() {
             <p>{post.body}</p>
             <button onClick={() => handleUpdate(post.id)}>
               Edit title
-              </button>
+            </button>
+            <button onClick={() => handleDelete(post.id)}>
+              DELETE
+            </button>
           </li>
         ))}
       </ul>

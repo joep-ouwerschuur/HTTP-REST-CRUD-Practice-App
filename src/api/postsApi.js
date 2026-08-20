@@ -47,3 +47,13 @@ export async function updatePost(id, changes) {
 
   return updatedPost;
 }
+
+export async function deletePost(id) {
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: "DELETE",
+  })
+
+  if (!response.ok) {
+    throw new Error("Failed to delete post")
+  }
+}
