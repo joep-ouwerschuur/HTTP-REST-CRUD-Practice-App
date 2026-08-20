@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { getPosts } from "./api/postsApi"
+import { getPosts, createPost } from "./api/postsApi"
 import './App.css'
 
 function App() {
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [title, setTitle] = useState("")
+  const [body, setBody] = useState("")
 
   useEffect(() => {
     async function loadPosts() {
@@ -26,6 +28,29 @@ function App() {
     loadPosts()
   }, [])
 
+  async function handleSubmit(event) {
+    event.preventDefault()
+
+    const post = {
+      title: title,
+      body: body,
+      userId: 1,
+    }
+
+    try {
+
+      setError(null)
+
+      const newPost = await createPost(post)
+
+      setPosts((currentPosts) => [newPost, ...currentPosts])
+      setTitle("")
+      setBody("")
+    } catch (error) {
+      setError(error.message)
+    }
+  }
+
   return (
     <main>
       <h1>Posts Manager</h1>
@@ -33,6 +58,23 @@ function App() {
       {loading && <p>Loading...</p>}
       {error && <p>{error}</p>}
       <p>{posts.length} posts loaded</p>
+
+      <form onSubmit={handleSubmit}>
+        <input
+          type="text"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          placeholder="Title"
+        />
+
+        <textarea
+          value={body}
+          onChange={(event) => setBody(event.target.value)}
+          placeholder='Body'
+        />
+
+        <button type="submit">Add post</button>
+      </form>
 
       <ul>
         {posts.map((post) => (
